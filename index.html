@@ -1,39 +1,91 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>KARTO</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    iframe {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131b">
+<title>Scanly — QR Scanner</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1017;--panel:#171c27;--panel2:#202737;--line:#2b3445;--text:#f5f7fb;--muted:#929db0;--accent:#a78bfa;--green:#4adea2;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#292044 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:20px 17px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 24px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;letter-spacing:-.5px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#b9a2ff,#7957df);display:grid;place-items:center;box-shadow:0 7px 24px #8b5cf633}.logo svg{width:23px}.offline{font-size:11px;color:#b8f5d9;background:#17392f;border:1px solid #285c49;border-radius:30px;padding:7px 10px;letter-spacing:.3px}
+h1{font-size:27px;letter-spacing:-1px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.scanner{position:relative;overflow:hidden;background:#05070b;border:1px solid #30394a;border-radius:25px;aspect-ratio:1/1.05;display:grid;place-items:center;box-shadow:0 18px 50px #0005}
+video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:none}
+.scan-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.frame{width:min(68%,270px);aspect-ratio:1;border:2px solid #bca9ff;border-radius:24px;position:relative;box-shadow:0 0 0 999px #05070b55,0 0 24px #a78bfa44}
+.corner{position:absolute;width:27px;height:27px;border-color:#fff;border-style:solid}.tl{top:-2px;left:-2px;border-width:4px 0 0 4px;border-radius:12px 0 0}.tr{top:-2px;right:-2px;border-width:4px 4px 0 0;border-radius:0 12px 0 0}.bl{bottom:-2px;left:-2px;border-width:0 0 4px 4px;border-radius:0 0 0 12px}.br{bottom:-2px;right:-2px;border-width:0 4px 4px 0;border-radius:0 0 12px}
+.scanline{position:absolute;left:8%;right:8%;height:2px;top:10%;background:linear-gradient(90deg,transparent,#d8caff,transparent);box-shadow:0 0 13px #b69cff;animation:move 2.2s ease-in-out infinite}
+@keyframes move{0%,100%{top:10%;opacity:.45}50%{top:90%;opacity:1}}
+.placeholder{position:relative;z-index:1;text-align:center;padding:24px;color:#aab4c6}.placeholder .cam{font-size:42px;margin-bottom:10px}.placeholder strong{display:block;color:#f3f0ff;font-size:15px;margin-bottom:5px}.placeholder span{font-size:12px}
+.hint{position:absolute;bottom:17px;left:0;right:0;text-align:center;font-size:11px;color:#d7d2e7;z-index:2}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 13px}.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:15px;padding:14px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;min-height:50px}.btn.primary{background:linear-gradient(135deg,#a78bfa,#7959df);border:0;color:#100d1b;box-shadow:0 8px 22px #8b5cf633}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.active{border-color:#9b82f0;background:#29213e}.btn svg{width:18px;height:18px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;padding:0 4px 16px}.dot{width:7px;height:7px;border-radius:50%;background:#657186}.dot.live{background:var(--green);box-shadow:0 0 10px #4adea2}
+.result{background:linear-gradient(145deg,#1c2432,#151b26);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:4px;display:none}.result.show{display:block}.result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.result-head b{font-size:14px}.tag{font-size:10px;color:#a9f4d1;background:#17392f;border-radius:20px;padding:5px 8px}.result-text{font-size:14px;line-height:1.5;overflow-wrap:anywhere;color:#e5e9f2;max-height:110px;overflow:auto;white-space:pre-wrap}.result-actions{display:flex;gap:8px;margin-top:13px}.result-actions .btn{flex:1;padding:11px;font-size:12px;min-height:42px}
+.section-title{font-size:12px;font-weight:800;color:#aab4c6;letter-spacing:1.1px;text-transform:uppercase;margin:21px 3px 10px}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;align-items:center;justify-content:space-between}.option-label{font-size:12px;font-weight:700}.option small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.switch{width:39px;height:23px;border-radius:30px;background:#3a4353;position:relative;border:0;padding:0;cursor:pointer;flex-shrink:0}.switch:after{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.switch.on{background:#8b6de5}.switch.on:after{left:19px}
+.note{font-size:11px;color:#778397;line-height:1.55;margin:17px 3px 0}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e9e3ff;color:#171225;padding:11px 16px;border-radius:30px;font-size:12px;font-weight:800;transition:.25s;white-space:nowrap;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){.wrap{padding-top:34px}.scanner{aspect-ratio:1.15}.frame{width:55%}}
+</style>
 </head>
 <body>
-
-  <iframe
-    id="kartoApp"
-    src="https://script.google.com/a/~/macros/s/AKfycbworDdcAgUHoZaFJVy5HRop2sFCE-XGejmSiyY12MVUi3-kl_N0eKR8LWYOCO0VFzI/exec"
-    allow="fullscreen; camera"
-    allowfullscreen>
-  </iframe>
-
-</body>
-</html>
+<div class="wrap">
+<header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#171225" stroke-width="2.3"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v2M17 20h4v-3"/></svg></div>Scanly</div><div class="offline">● OFFLINE READY</div></header>
+<h1>QR Scanner</h1><p class="sub">Fast, private scanning — right on your device.</p>
+<div class="scanner" id="scanner">
+<video id="video" playsinline muted></video>
+<div class="placeholder" id="placeholder"><div class="cam">▣</div><strong>Your scanner is ready</strong><span>Start camera to scan a QR code</span></div>
+<div class="scan-overlay"><div class="frame"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><i class="scanline" id="scanline"></i></div></div>
+<div class="hint" id="hint">Align the QR code inside the frame</div>
+</div>
+<div class="controls">
+<button class="btn primary" id="startBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Start scanning</span></button>
+<button class="btn" id="torchBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6l-1 7h-4L9 2zM10 9h4l2 12H8l2-12zM12 12v5"/></svg><span>Flashlight</span></button>
+</div>
+<div class="status"><i class="dot" id="dot"></i><span id="statusText">Camera is off</span></div>
+<div class="result" id="result"><div class="result-head"><b>Scan result</b><span class="tag">✓ DECODED</span></div><div class="result-text" id="resultText"></div><div class="result-actions"><button class="btn" id="copyBtn">Copy result</button><button class="btn" id="openBtn">Open link ↗</button></div></div>
+<div class="section-title">Quick settings</div>
+<div class="options">
+<div class="option"><div><div class="option-label">Scan sound</div><small>Beep on success</small></div><button class="switch on" id="soundSwitch" aria-label="Toggle scan sound"></button></div>
+<div class="option"><div><div class="option-label">Vibration</div><small>Haptic feedback</small></div><button class="switch on" id="vibeSwitch" aria-label="Toggle vibration"></button></div>
+</div>
+<p class="note">Your camera is processed locally. No QR data is uploaded. This standalone file uses your browser’s built-in QR detection, so no internet or external library is required. Camera access requires browser permission and a supported device/browser.</p>
+</div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video'), startBtn=$('startBtn'), torchBtn=$('torchBtn');
+let stream=null, track=null, detector=null, running=false, torchOn=false, soundOn=true, vibeOn=true, lastValue='', raf=0, audioCtx=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900)}
+function setStatus(msg,live=false){$('statusText').textContent=msg;$('dot').classList.toggle('live',live)}
+function beep(){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.18);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.19)}catch(e){}}
+async function start(){
+ if(running){stop();return}
+ if(!navigator.mediaDevices?.getUserMedia){toast('Camera access is unavailable in this browser');return}
+ if(!('BarcodeDetector'in window)){setStatus('QR detection is not supported');toast('Try a recent version of Chrome on Android');return}
+ try{
+  detector=new BarcodeDetector({formats:['qr_code']});
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});
+  track=stream.getVideoTracks()[0];video.srcObject=stream;await video.play();running=true;
+  $('placeholder').style.display='none';video.style.display='block';$('scanline').style.display='block';$('hint').textContent='Align the QR code inside the frame';
+  startBtn.querySelector('span').textContent='Stop scanning';torchBtn.disabled=false;setStatus('Camera active · scanning…',true);scanLoop();
+ }catch(e){stop();setStatus('Could not start camera');toast(e.name==='NotAllowedError'?'Please allow camera permission':e.message||'Camera error')}
+}
+async function scanLoop(){
+ if(!running)return;
+ try{if(video.readyState>=2){const codes=await detector.detect(video);if(codes.length){const value=codes[0].rawValue;if(value&&value!==lastValue){lastValue=value;showResult(value);beep();if(vibeOn&&navigator.vibrate)navigator.vibrate(100);}}}}catch(e){}
+ if(running)raf=requestAnimationFrame(scanLoop);
+}
+function showResult(value){$('resultText').textContent=value;$('result').classList.add('show');$('openBtn').disabled=!/^https?:\/\//i.test(value);$('openBtn').style.opacity=$('openBtn').disabled?'.4':'1';toast('QR code scanned successfully')}
+function stop(){
+ running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;video.pause();video.srcObject=null;video.style.display='none';$('placeholder').style.display='block';$('scanline').style.display='none';$('hint').textContent='Align the QR code inside the frame';startBtn.querySelector('span').textContent='Start scanning';torchBtn.disabled=true;torchOn=false;torchBtn.classList.remove('active');setStatus('Camera is off');
+}
+startBtn.addEventListener('click',start);
+torchBtn.addEventListener('click',async()=>{if(!track)return;try{const caps=track.getCapabilities?.();if(!caps?.torch){toast('Flashlight is not supported on this camera');return}torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});torchBtn.classList.toggle('active',torchOn);toast(torchOn?'Flashlight on':'Flashlight off')}catch(e){toast('Could not toggle flashlight')}});
+$('soundSwitch').addEventListener('click',()=>{soundOn=!soundOn;$('soundSwitch').classList.toggle('on',soundOn);toast('Scan sound '+(soundOn?'on':'off'))});
+$('vibeSwitch').addEventListener('click',()=>{vibeOn=!vibeOn;$('vibeSwitch').classList.toggle('on',vibeOn);toast('Vibration '+(vibeOn?'on':'off'))});
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastValue);toast('Copied to clipboard')}catch(e){const x=document.createElement('textarea');x.value=lastValue;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('Copied to clipboard')}});
+$('openBtn').addEventListener('click',()=>{if(/^https?:\/\//i.test(lastValue))window.open(lastValue,'_blank','noopener')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop()});
+</script>
+</body></html>
