@@ -1,108 +1,147 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10131b">
-<title>Scanly — QR Scanner</title>
+<meta name="theme-color" content="#0c1019">
+<title>QR Drop — Offline File Transfer</title>
 <style>
-:root{color-scheme:dark;--bg:#0d1017;--panel:#171c27;--panel2:#202737;--line:#2b3445;--text:#f5f7fb;--muted:#929db0;--accent:#a78bfa;--green:#4adea2;--danger:#fb7185}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#292044 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;min-height:100vh}
-.wrap{max-width:520px;margin:auto;padding:20px 17px calc(28px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 24px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;letter-spacing:-.5px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#b9a2ff,#7957df);display:grid;place-items:center;box-shadow:0 7px 24px #8b5cf633}.logo svg{width:23px}.offline{font-size:11px;color:#b8f5d9;background:#17392f;border:1px solid #285c49;border-radius:30px;padding:7px 10px;letter-spacing:.3px}
-h1{font-size:27px;letter-spacing:-1px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
-.scanner{position:relative;overflow:hidden;background:#05070b;border:1px solid #30394a;border-radius:25px;aspect-ratio:1/1.05;display:grid;place-items:center;box-shadow:0 18px 50px #0005}
-video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:none}
-.scan-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.frame{width:min(68%,270px);aspect-ratio:1;border:2px solid #bca9ff;border-radius:24px;position:relative;box-shadow:0 0 0 999px #05070b55,0 0 24px #a78bfa44}
-.corner{position:absolute;width:27px;height:27px;border-color:#fff;border-style:solid}.tl{top:-2px;left:-2px;border-width:4px 0 0 4px;border-radius:12px 0 0}.tr{top:-2px;right:-2px;border-width:4px 4px 0 0;border-radius:0 12px 0 0}.bl{bottom:-2px;left:-2px;border-width:0 0 4px 4px;border-radius:0 0 0 12px}.br{bottom:-2px;right:-2px;border-width:0 4px 4px 0;border-radius:0 0 12px}
-.scanline{position:absolute;left:8%;right:8%;height:2px;top:10%;background:linear-gradient(90deg,transparent,#d8caff,transparent);box-shadow:0 0 13px #b69cff;animation:move 2.2s ease-in-out infinite}
-@keyframes move{0%,100%{top:10%;opacity:.45}50%{top:90%;opacity:1}}
-.placeholder{position:relative;z-index:1;text-align:center;padding:24px;color:#aab4c6}.placeholder .cam{font-size:42px;margin-bottom:10px}.placeholder strong{display:block;color:#f3f0ff;font-size:15px;margin-bottom:5px}.placeholder span{font-size:12px}
-.hint{position:absolute;bottom:17px;left:0;right:0;text-align:center;font-size:11px;color:#d7d2e7;z-index:2}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0 13px}.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:15px;padding:14px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;min-height:50px}.btn.primary{background:linear-gradient(135deg,#a78bfa,#7959df);border:0;color:#100d1b;box-shadow:0 8px 22px #8b5cf633}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.active{border-color:#9b82f0;background:#29213e}.btn svg{width:18px;height:18px}
-.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;padding:0 4px 16px}.dot{width:7px;height:7px;border-radius:50%;background:#657186}.dot.live{background:var(--green);box-shadow:0 0 10px #4adea2}
-.result{background:linear-gradient(145deg,#1c2432,#151b26);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:4px;display:none}.result.show{display:block}.result-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.result-head b{font-size:14px}.tag{font-size:10px;color:#a9f4d1;background:#17392f;border-radius:20px;padding:5px 8px}.result-text{font-size:14px;line-height:1.5;overflow-wrap:anywhere;color:#e5e9f2;max-height:110px;overflow:auto;white-space:pre-wrap}.result-actions{display:flex;gap:8px;margin-top:13px}.result-actions .btn{flex:1;padding:11px;font-size:12px;min-height:42px}
-.section-title{font-size:12px;font-weight:800;color:#aab4c6;letter-spacing:1.1px;text-transform:uppercase;margin:21px 3px 10px}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;align-items:center;justify-content:space-between}.option-label{font-size:12px;font-weight:700}.option small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.switch{width:39px;height:23px;border-radius:30px;background:#3a4353;position:relative;border:0;padding:0;cursor:pointer;flex-shrink:0}.switch:after{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.switch.on{background:#8b6de5}.switch.on:after{left:19px}
-.note{font-size:11px;color:#778397;line-height:1.55;margin:17px 3px 0}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e9e3ff;color:#171225;padding:11px 16px;border-radius:30px;font-size:12px;font-weight:800;transition:.25s;white-space:nowrap;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:600px){.wrap{padding-top:34px}.scanner{aspect-ratio:1.15}.frame{width:55%}}
+:root{color-scheme:dark;--bg:#0c1019;--panel:#151c29;--panel2:#1d2737;--line:#2b374a;--text:#f5f7fc;--muted:#98a5b9;--purple:#ad91ff;--green:#52e0ad;--red:#ff7188}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#342653 0,transparent 46%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+.wrap{max-width:570px;margin:auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 23px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:19px;letter-spacing:-.5px}.logo{height:40px;width:40px;border-radius:14px;background:linear-gradient(145deg,#c8b5ff,#815ce6);display:grid;place-items:center;color:#171025;font-size:21px;box-shadow:0 8px 25px #9b7aff33}.offline{font-size:10px;letter-spacing:.5px;padding:7px 10px;border-radius:30px;color:#a9f5d4;background:#15362d;border:1px solid #275b48}
+h1{font-size:27px;letter-spacing:-1px;margin:0 0 5px}.subtitle{font-size:13px;color:var(--muted);margin:0 0 19px;line-height:1.5}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#111722;padding:5px;border:1px solid var(--line);border-radius:16px;margin-bottom:16px}.tab{border:0;border-radius:12px;background:transparent;color:var(--muted);padding:12px 8px;font-weight:750;font-size:13px}.tab.active{background:#30264a;color:#e7dcff;box-shadow:inset 0 0 0 1px #5e4b89}
+.panel{display:none}.panel.active{display:block}.card{background:linear-gradient(145deg,#192231,#141b27);border:1px solid var(--line);border-radius:21px;padding:16px;margin-bottom:13px}.card h2{font-size:15px;margin:0 0 5px}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.drop{border:1.5px dashed #59647a;border-radius:17px;padding:24px 15px;text-align:center;background:#111925;cursor:pointer}.drop .symbol{font-size:31px;margin-bottom:7px}.drop strong{display:block;font-size:14px}.drop small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.fileinfo{display:none;align-items:center;gap:11px;background:#202b3c;border:1px solid #35445a;border-radius:14px;padding:11px;margin-top:11px}.fileinfo.show{display:flex}.fileicon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#352b50;font-size:19px}.filemeta{min-width:0;flex:1}.filename{font-size:12px;font-weight:750;overflow-wrap:anywhere}.filesize{font-size:10px;color:var(--muted);margin-top:3px}
+button{font:inherit;cursor:pointer}.btn{width:100%;border:1px solid var(--line);border-radius:14px;background:#202b3b;color:var(--text);padding:13px 14px;font-weight:750;font-size:13px;min-height:47px}.btn.primary{background:linear-gradient(135deg,#b59aff,#8763e9);border:0;color:#171126;box-shadow:0 7px 22px #9872ef2b}.btn:disabled{opacity:.42;cursor:not-allowed}.btnrow{display:flex;gap:9px;margin-top:12px}.btnrow .btn{flex:1}
+.qrstage{display:none;background:#080b11;border:1px solid #303b4e;border-radius:19px;padding:14px;text-align:center;margin-top:13px}.qrstage.show{display:block}.qrbox{background:white;border-radius:12px;width:min(100%,340px);aspect-ratio:1;margin:0 auto;padding:9px;display:grid;place-items:center}.qrbox canvas{width:100%;height:100%;image-rendering:pixelated}.framecaption{font-size:12px;font-weight:750;margin:12px 0 5px}.framecount{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#293448;border-radius:20px;overflow:hidden;margin:11px 0 5px}.bar{height:100%;width:0;background:linear-gradient(90deg,#9b7af0,#56e1b0);border-radius:20px;transition:width .12s}
+.statusline{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.camera{position:relative;aspect-ratio:1/1;background:#05070b;border:1px solid #344056;border-radius:18px;overflow:hidden;display:grid;place-items:center}.camera video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.camera video.hidden{display:none}.camera .camplaceholder{z-index:1;text-align:center;color:var(--muted);font-size:12px;padding:20px}.camera .camplaceholder b{display:block;color:#f1edff;font-size:14px;margin:8px}.scanframe{position:absolute;z-index:2;width:69%;aspect-ratio:1;border:2px solid #c4aaff;border-radius:20px;box-shadow:0 0 0 999px #0005;pointer-events:none}.scanframe:after{content:"";position:absolute;left:8%;right:8%;height:2px;top:10%;background:#d9caff;box-shadow:0 0 12px #c4aaff;animation:scan 1.8s ease-in-out infinite}@keyframes scan{50%{top:90%}}
+.scanhint{position:absolute;bottom:12px;z-index:3;font-size:10px;color:#e7e0f5;text-shadow:0 1px 3px #000}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.stat{background:#111925;border:1px solid #293548;border-radius:13px;padding:11px}.stat b{font-size:17px;display:block}.stat small{font-size:10px;color:var(--muted)}
+.notice{border-radius:14px;background:#1d2635;border:1px solid #344258;padding:12px;color:#b7c3d5;font-size:11px;line-height:1.55;margin-top:13px}.notice strong{color:#f2eaff}
+.toast{position:fixed;z-index:9;left:50%;bottom:22px;transform:translate(-50%,18px);opacity:0;transition:.2s;background:#e8ddff;color:#171126;border-radius:30px;padding:11px 16px;font-size:12px;font-weight:800;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.hiddeninput{display:none}.footer{text-align:center;color:#67758a;font-size:10px;line-height:1.5;margin:17px 5px 0}
+@media(min-width:600px){.wrap{padding-top:30px}.camera{aspect-ratio:1.12}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#171225" stroke-width="2.3"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v2M17 20h4v-3"/></svg></div>Scanly</div><div class="offline">● OFFLINE READY</div></header>
-<h1>QR Scanner</h1><p class="sub">Fast, private scanning — right on your device.</p>
-<div class="scanner" id="scanner">
-<video id="video" playsinline muted></video>
-<div class="placeholder" id="placeholder"><div class="cam">▣</div><strong>Your scanner is ready</strong><span>Start camera to scan a QR code</span></div>
-<div class="scan-overlay"><div class="frame"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><i class="scanline" id="scanline"></i></div></div>
-<div class="hint" id="hint">Align the QR code inside the frame</div>
+<header><div class="brand"><div class="logo">↗</div>QR Drop</div><div class="offline">● 100% OFFLINE</div></header>
+<h1>Move files. No network.</h1>
+<p class="subtitle">Send files between two devices using a stream of changing QR codes. No sign-up, server or internet. Turbo QR mode uses larger data frames and a faster repeat cycle.</p>
+<div class="tabs"><button class="tab active" data-tab="send">↗ &nbsp; Send</button><button class="tab" data-tab="receive">▦ &nbsp; Receive</button></div>
+
+<section class="panel active" id="send">
+<div class="card">
+<h2>Choose a file</h2><p class="muted">Any file type — photos, videos, PDFs, ZIPs, documents and more.</p>
+<div class="drop" id="drop"><div class="symbol">＋</div><strong>Tap to choose a file</strong><small>or drag and drop a file here</small></div>
+<input class="hiddeninput" type="file" id="fileInput">
+<div class="fileinfo" id="fileInfo"><div class="fileicon">▤</div><div class="filemeta"><div class="filename" id="fileName"></div><div class="filesize" id="fileSize"></div></div><button id="removeFile" style="background:none;border:0;color:#ff9aaa;font-size:20px">×</button></div>
+<div class="btnrow"><button class="btn primary" id="startSend" disabled>Generate transfer QR</button></div>
 </div>
-<div class="controls">
-<button class="btn primary" id="startBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Start scanning</span></button>
-<button class="btn" id="torchBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6l-1 7h-4L9 2zM10 9h4l2 12H8l2-12zM12 12v5"/></svg><span>Flashlight</span></button>
+<div class="qrstage" id="qrStage">
+<div class="qrbox"><canvas id="qrCanvas"></canvas></div>
+<div class="framecaption" id="frameCaption">Preparing…</div><div class="framecount" id="frameCount">Keep this screen visible to the receiver</div>
+<div class="progress"><div class="bar" id="sendBar"></div></div>
+<div class="statusline"><span id="sendStatus">Ready</span><span id="sendPercent">0%</span></div>
+<div class="btnrow"><button class="btn" id="pauseSend">Pause</button><button class="btn" id="stopSend">Stop transfer</button></div>
 </div>
-<div class="status"><i class="dot" id="dot"></i><span id="statusText">Camera is off</span></div>
-<div class="result" id="result"><div class="result-head"><b>Scan result</b><span class="tag">✓ DECODED</span></div><div class="result-text" id="resultText"></div><div class="result-actions"><button class="btn" id="copyBtn">Copy result</button><button class="btn" id="openBtn">Open link ↗</button></div></div>
-<div class="section-title">Quick settings</div>
-<div class="options">
-<div class="option"><div><div class="option-label">Scan sound</div><small>Beep on success</small></div><button class="switch on" id="soundSwitch" aria-label="Toggle scan sound"></button></div>
-<div class="option"><div><div class="option-label">Vibration</div><small>Haptic feedback</small></div><button class="switch on" id="vibeSwitch" aria-label="Toggle vibration"></button></div>
+<div class="notice"><strong>How to send:</strong> Choose a file and tap Generate. On the other phone, open Receive and scan the changing QR codes. Keep both screens awake and point the receiver camera at the sender screen.</div>
+</section>
+
+<section class="panel" id="receive">
+<div class="card">
+<h2>Scan sender's QR stream</h2><p class="muted">Allow camera access, then point this phone at the QR code on the sender device.</p>
+<div class="camera" id="cameraBox"><video id="video" playsinline muted class="hidden"></video><div class="camplaceholder" id="camPlaceholder">▣<b>Camera is waiting</b>Tap Start receiving below</div><div class="scanframe"></div><div class="scanhint">Keep the QR inside the frame</div></div>
+<div class="btnrow"><button class="btn primary" id="startReceive">Start receiving</button><button class="btn" id="torch" disabled>☼ Flashlight</button></div>
+<div class="stats"><div class="stat"><b id="receivedCount">0 / 0</b><small>QR data frames</small></div><div class="stat"><b id="receivedSize">0 B</b><small>Data collected</small></div></div>
+<div class="progress"><div class="bar" id="receiveBar"></div></div><div class="statusline"><span id="receiveStatus">Waiting for sender…</span><span id="receivePercent">0%</span></div>
 </div>
-<p class="note">Your camera is processed locally. No QR data is uploaded. This standalone file uses your browser’s built-in QR detection, so no internet or external library is required. Camera access requires browser permission and a supported device/browser.</p>
+<div class="card" id="downloadCard" style="display:none"><h2>File received!</h2><p class="muted" id="receivedName"></p><button class="btn primary" id="saveFile">Save received file</button></div>
+<div class="notice"><strong>Tip:</strong> The sender repeats the QR stream continuously. Missed frames can be picked up on the next cycle. The receiver ignores duplicates automatically.</div>
+</section>
+<p class="footer">QR Drop runs entirely in this page. File contents are encoded into QR frames and are not uploaded anywhere.</p>
 </div><div class="toast" id="toast"></div>
+
 <script>
+/* QR encoder: Version 10, error correction level L. Bundled locally; no CDN. */
+const QR={
+ size:57,
+ gfMul(x,y){let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11d);if((y>>>i)&1)z^=x}return z},
+ rsDivisor(degree){let result=Array(degree).fill(0);result[degree-1]=1;let root=1;for(let i=0;i<degree;i++){for(let j=0;j<degree;j++){result[j]=this.gfMul(result[j],root);if(j+1<degree)result[j]^=result[j+1]}root=this.gfMul(root,2)}return result},
+ rsRemainder(data,div){let result=Array(div.length).fill(0);for(const b of data){const factor=b^result.shift();result.push(0);for(let i=0;i<result.length;i++)result[i]^=this.gfMul(div[i],factor)}return result},
+ encode(text){
+  const bytes=Array.from(new TextEncoder().encode(text));if(bytes.length>271)throw Error("QR frame too large");
+  let bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};
+  put(4,4);put(bytes.length,16);bytes.forEach(b=>put(b,8));
+  const capacity=274*8;for(let i=0;i<Math.min(4,capacity-bits.length);i++)bits.push(0);while(bits.length%8)bits.push(0);
+  let data=[];for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];data.push(v)}
+  for(let pad=0;data.length<274;pad++)data.push(pad%2?0x11:0xec);
+  // Version 10-L uses four Reed-Solomon blocks: 68, 68, 69, 69 data bytes,
+  // each followed by 18 error-correction bytes.
+  const lengths=[68,68,69,69], blocks=[];let offset=0;
+  for(const len of lengths){blocks.push(data.slice(offset,offset+len));offset+=len}
+  const divisor=this.rsDivisor(18), ecc=blocks.map(b=>this.rsRemainder(b,divisor));
+  let all=[];for(let i=0;i<69;i++)for(const b of blocks)if(i<b.length)all.push(b[i]);
+  for(let i=0;i<18;i++)for(const b of ecc)all.push(b[i]);
+  return this.draw(all);
+ },
+ draw(codewords){
+  const n=57, m=Array.from({length:n},()=>Array(n).fill(null)), reserved=Array.from({length:n},()=>Array(n).fill(false));
+  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<n&&y<n){m[y][x]=!!v;reserved[y][x]=true}};
+  const finder=(x,y)=>{for(let dy=-1;dy<=7;dy++)for(let dx=-1;dx<=7;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=n||yy>=n)continue;const on=dx>=0&&dx<=6&&dy>=0&&dy<=6&&(dx===0||dx===6||dy===0||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4));set(xx,yy,on)}};
+  finder(0,0);finder(n-7,0);finder(0,n-7);
+  for(let i=8;i<n-8;i++){set(i,6,i%2===0);set(6,i,i%2===0)}
+  const align=[6,28,50];for(const cy of align)for(const cx of align){if(reserved[cy][cx])continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==1)}}
+  const bch=(value,poly)=>{let v=value;const top=x=>31-Math.clz32(x);while(top(v)>=top(poly))v^=poly<<(top(v)-top(poly));return v};
+  const format=(mask)=>{const d=(1<<3)|mask;const v=((d<<10)|bch(d<<10,0x537))^0x5412;for(let i=0;i<=5;i++)set(8,i,((v>>>i)&1)!==0);set(8,7,((v>>>6)&1)!==0);set(8,8,((v>>>7)&1)!==0);set(7,8,((v>>>8)&1)!==0);for(let i=9;i<15;i++)set(14-i,8,((v>>>i)&1)!==0);for(let i=0;i<8;i++)set(n-1-i,8,((v>>>i)&1)!==0);for(let i=8;i<15;i++)set(8,n-15+i,((v>>>i)&1)!==0);set(8,n-8,true)};
+  const ver=((10<<12)|bch(10<<12,0x1f25));for(let i=0;i<18;i++){const bit=((ver>>>i)&1)!==0;const a=n-11+i%3,b=Math.floor(i/3);set(a,b,bit);set(b,a,bit)}
+  let bitIndex=0,up=true;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<n;vert++){const y=up?n-1-vert:vert;for(let j=0;j<2;j++){const x=right-j;if(!reserved[y][x]){const byte=codewords[bitIndex>>>3]||0;m[y][x]=bitIndex<codewords.length*8?(((byte>>>(7-(bitIndex&7)))&1)!==0):false;bitIndex++}}}up=!up}
+  const masks=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(y/2)+Math.floor(x/3))%2===0,(x,y)=>(x*y)%2+(x*y)%3===0,(x,y)=>((x*y)%2+(x*y)%3)%2===0,(x,y)=>((x+y)%2+(x*y)%3)%2===0];
+  const score=mat=>{let s=0;for(let y=0;y<n;y++){let run=0,last=null;for(let x=0;x<n;x++){const v=mat[y][x];if(v===last)run++;else{if(run>=5)s+=run-2;run=1;last=v}}if(run>=5)s+=run-2}for(let x=0;x<n;x++){let run=0,last=null;for(let y=0;y<n;y++){const v=mat[y][x];if(v===last)run++;else{if(run>=5)s+=run-2;run=1;last=v}}if(run>=5)s+=run-2}for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const v=mat[y][x];if(v===mat[y][x+1]&&v===mat[y+1][x]&&v===mat[y+1][x+1])s+=3}for(let y=0;y<n;y++)for(let x=0;x<n-10;x++){const p=mat[y].slice(x,x+11).map(v=>v?1:0).join('');if(p==='10111010000'||p==='00001011101')s+=40}for(let x=0;x<n;x++)for(let y=0;y<n-10;y++){const p=Array.from({length:11},(_,i)=>mat[y+i][x]?1:0).join('');if(p==='10111010000'||p==='00001011101')s+=40}let dark=0;for(const row of mat)for(const v of row)if(v)dark++;s+=Math.floor(Math.abs(dark*100/(n*n)-50)/5)*10;return s};
+  let best=null,bestScore=Infinity;
+  for(let mask=0;mask<8;mask++){const mat=m.map(r=>r.slice());for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!reserved[y][x]&&masks[mask](x,y))mat[y][x]=!mat[y][x];const old=m.map(r=>r.slice());for(let y=0;y<n;y++)for(let x=0;x<n;x++)m[y][x]=mat[y][x];format(mask);const candidate=m.map(r=>r.slice());const sc=score(candidate);if(sc<bestScore){bestScore=sc;best=candidate}for(let y=0;y<n;y++)for(let x=0;x<n;x++)m[y][x]=old[y][x]}
+  return best;
+ }
+};
 const $=id=>document.getElementById(id);
-const video=$('video'), startBtn=$('startBtn'), torchBtn=$('torchBtn');
-let stream=null, track=null, detector=null, running=false, torchOn=false, soundOn=true, vibeOn=true, lastValue='', raf=0, audioCtx=null;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900)}
-function setStatus(msg,live=false){$('statusText').textContent=msg;$('dot').classList.toggle('live',live)}
-function playBeep(){
- if(!soundOn)return;
- try{
-  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')audioCtx.resume();
-  const oscillator=audioCtx.createOscillator();
-  const gain=audioCtx.createGain();
-  oscillator.type='sine';
-  oscillator.frequency.setValueAtTime(1200,audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.001,audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.30,audioCtx.currentTime+0.02);
-  gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.20);
-  oscillator.connect(gain);
-  gain.connect(audioCtx.destination);
-  oscillator.start();
-  oscillator.stop(audioCtx.currentTime+0.21);
- }catch(e){console.log('Beep error:',e)}
+let selectedFile=null,sendFrames=[],sendIndex=0,sendTimer=null,sendPaused=false,receiverStream=null,receiverTrack=null,detector=null,receiveActive=false,torchOn=false,session=null,manifest=null,chunks=new Map(),receivedBlob=null,receivedFileName='file.bin',lastSeen='',audioContext=null;
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2100)}
+function sizeText(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';if(n<1073741824)return(n/1048576).toFixed(2)+' MB';return(n/1073741824).toFixed(2)+' GB'}
+function setTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name));}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('drop').onclick=()=>$('fileInput').click();
+$('drop').ondragover=e=>{e.preventDefault();$('drop').style.borderColor='#b59aff'};
+$('drop').ondragleave=()=>$('drop').style.borderColor='';
+$('drop').ondrop=e=>{e.preventDefault();$('drop').style.borderColor='';if(e.dataTransfer.files[0])chooseFile(e.dataTransfer.files[0])};
+$('fileInput').onchange=e=>{if(e.target.files[0])chooseFile(e.target.files[0])};
+function chooseFile(f){selectedFile=f;$('fileName').textContent=f.name;$('fileSize').textContent=sizeText(f.size)+' · '+(f.type||'Unknown file type');$('fileInfo').classList.add('show');$('startSend').disabled=false;$('qrStage').classList.remove('show')}
+$('removeFile').onclick=()=>{selectedFile=null;$('fileInput').value='';$('fileInfo').classList.remove('show');$('startSend').disabled=true;stopSending()};
+function toB64(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(s)}
+function fromB64(s){const raw=atob(s),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a}
+function drawQR(text){const matrix=QR.encode(text),canvas=$('qrCanvas'),ctx=canvas.getContext('2d'),scale=8,quiet=4,n=matrix.length;canvas.width=(n+quiet*2)*scale;canvas.height=canvas.width;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#080808';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(matrix[y][x])ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale)}
+async function startSending(){if(!selectedFile)return;stopSending();try{const bytes=new Uint8Array(await selectedFile.arrayBuffer()),chunkSize=180,total=Math.ceil(bytes.length/chunkSize);if(total>999999)throw Error('File is too large for this demo');const sid=Math.random().toString(36).slice(2,10).padEnd(8,'0');const name64=toB64(new TextEncoder().encode(selectedFile.name));const manifestText=`QRM|${sid}|${bytes.length}|${total}|${name64}`;if(manifestText.length>271)throw Error('Filename is too long; please rename the file');sendFrames=[manifestText];for(let i=0;i<total;i++){const part=bytes.subarray(i*chunkSize,Math.min(bytes.length,(i+1)*chunkSize));sendFrames.push(`QRD|${sid}|${i}|${toB64(part)}`)}sendIndex=0;sendPaused=false;$('qrStage').classList.add('show');$('sendStatus').textContent='Transmitting QR frames';$('pauseSend').textContent='Pause';showSendFrame();}catch(e){toast(e.message||'Could not prepare file')}}
+function showSendFrame(){if(!sendFrames.length||sendPaused)return;try{drawQR(sendFrames[sendIndex]);}catch(e){toast('QR generation error: '+e.message);stopSending();return}const dataIndex=sendIndex===0?0:sendIndex;const dataTotal=sendFrames.length-1;$('frameCaption').textContent=sendIndex===0?'File information · manifest':`Sending frame ${sendIndex} of ${dataTotal}`;$('frameCount').textContent=`${sendFrames.length-1} data frames · ${sizeText(selectedFile.size)} · Turbo repeat · 170 ms/frame`;$('sendBar').style.width=(sendIndex/(sendFrames.length-1)*100)+'%';$('sendPercent').textContent=Math.round(sendIndex/(sendFrames.length-1)*100)+'%';$('sendStatus').textContent='Keep the QR visible to receiver';sendTimer=setTimeout(()=>{sendIndex++;if(sendIndex>=sendFrames.length){sendIndex=0;$('sendStatus').textContent='Repeating frames to catch missed scans'}showSendFrame()},sendIndex===0?700:170)}
+function stopSending(){clearTimeout(sendTimer);sendTimer=null;sendFrames=[];sendPaused=false;$('qrStage').classList.remove('show')}
+$('startSend').onclick=startSending;
+$('pauseSend').onclick=()=>{if(!sendFrames.length)return;sendPaused=!sendPaused;clearTimeout(sendTimer);$('pauseSend').textContent=sendPaused?'Resume':'Pause';$('sendStatus').textContent=sendPaused?'Paused':'Resumed';if(!sendPaused)showSendFrame()};
+$('stopSend').onclick=()=>{stopSending();toast('Transfer stopped')};
+function updateReceive(){if(!manifest)return;const count=chunks.size,total=manifest.total;let got=0;for(const a of chunks.values())got+=a.length;$('receivedCount').textContent=`${count} / ${total}`;$('receivedSize').textContent=sizeText(got);const pct=total?Math.floor(count/total*100):0;$('receiveBar').style.width=pct+'%';$('receivePercent').textContent=pct+'%';$('receiveStatus').textContent=count===total?'All frames received — assembling file':'Receiving QR frames…';if(count===total)assembleFile()}
+function handleQR(raw){if(raw===lastSeen)return;lastSeen=raw;
+ if(raw.startsWith('QRM|')){const p=raw.split('|');if(p.length!==5)return;const sid=p[1],size=Number(p[2]),total=Number(p[3]);if(!Number.isSafeInteger(size)||!Number.isSafeInteger(total)||size<0||total<0||total>2000000)return;if(!manifest||manifest.sid!==sid){manifest={sid,size,total};chunks.clear();receivedBlob=null;$('downloadCard').style.display='none';try{receivedFileName=new TextDecoder().decode(fromB64(p[4]))||'received-file.bin'}catch(e){receivedFileName='received-file.bin'}$('receiveStatus').textContent='New transfer: '+receivedFileName;toast('Transfer detected: '+receivedFileName)}updateReceive();return}
+ if(raw.startsWith('QRD|')){const p=raw.split('|');if(p.length!==4||!manifest||p[1]!==manifest.sid)return;const idx=Number(p[2]);if(!Number.isInteger(idx)||idx<0||idx>=manifest.total||chunks.has(idx))return;try{chunks.set(idx,fromB64(p[3]));updateReceive()}catch(e){}}
 }
-async function start(){
- if(running){stop();return}
- if(!navigator.mediaDevices?.getUserMedia){toast('Camera access is unavailable in this browser');return}
- if(!('BarcodeDetector'in window)){setStatus('QR detection is not supported');toast('Try a recent version of Chrome on Android');return}
- try{
-  detector=new BarcodeDetector({formats:['qr_code']});
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});
-  track=stream.getVideoTracks()[0];video.srcObject=stream;await video.play();running=true;
-  $('placeholder').style.display='none';video.style.display='block';$('scanline').style.display='block';$('hint').textContent='Align the QR code inside the frame';
-  startBtn.querySelector('span').textContent='Stop scanning';torchBtn.disabled=false;setStatus('Camera active · scanning…',true);scanLoop();
- }catch(e){stop();setStatus('Could not start camera');toast(e.name==='NotAllowedError'?'Please allow camera permission':e.message||'Camera error')}
-}
-async function scanLoop(){
- if(!running)return;
- try{if(video.readyState>=2){const codes=await detector.detect(video);if(codes.length){const value=codes[0].rawValue;if(value&&value!==lastValue){lastValue=value;showResult(value);playBeep();if(vibeOn&&navigator.vibrate)navigator.vibrate(100);}}}}catch(e){}
- if(running)raf=requestAnimationFrame(scanLoop);
-}
-function showResult(value){$('resultText').textContent=value;$('result').classList.add('show');$('openBtn').disabled=!/^https?:\/\//i.test(value);$('openBtn').style.opacity=$('openBtn').disabled?'.4':'1';toast('QR code scanned successfully')}
-function stop(){
- running=false;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;video.pause();video.srcObject=null;video.style.display='none';$('placeholder').style.display='block';$('scanline').style.display='none';$('hint').textContent='Align the QR code inside the frame';startBtn.querySelector('span').textContent='Start scanning';torchBtn.disabled=true;torchOn=false;torchBtn.classList.remove('active');setStatus('Camera is off');
-}
-startBtn.addEventListener('click',start);
-torchBtn.addEventListener('click',async()=>{if(!track)return;try{const caps=track.getCapabilities?.();if(!caps?.torch){toast('Flashlight is not supported on this camera');return}torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});torchBtn.classList.toggle('active',torchOn);toast(torchOn?'Flashlight on':'Flashlight off')}catch(e){toast('Could not toggle flashlight')}});
-$('soundSwitch').addEventListener('click',()=>{soundOn=!soundOn;$('soundSwitch').classList.toggle('on',soundOn);toast('Scan sound '+(soundOn?'on':'off'))});
-$('vibeSwitch').addEventListener('click',()=>{vibeOn=!vibeOn;$('vibeSwitch').classList.toggle('on',vibeOn);toast('Vibration '+(vibeOn?'on':'off'))});
-$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastValue);toast('Copied to clipboard')}catch(e){const x=document.createElement('textarea');x.value=lastValue;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();toast('Copied to clipboard')}});
-$('openBtn').addEventListener('click',()=>{if(/^https?:\/\//i.test(lastValue))window.open(lastValue,'_blank','noopener')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop()});
+let scanBusy=false;
+async function receiverLoop(){if(!receiveActive)return;if(!scanBusy&&$('video').readyState>=2){scanBusy=true;try{const codes=await detector.detect($('video'));for(const c of codes)if(c.rawValue)handleQR(c.rawValue)}catch(e){}scanBusy=false}if(receiveActive)requestAnimationFrame(receiverLoop)}
+async function startReceiving(){if(receiveActive){stopReceiving();return}if(!navigator.mediaDevices?.getUserMedia){toast('Camera access is unavailable in this browser');return}if(!('BarcodeDetector'in window)){toast('QR scanning needs a recent Chrome/Android browser with BarcodeDetector');return}try{detector=new BarcodeDetector({formats:['qr_code']});receiverStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});receiverTrack=receiverStream.getVideoTracks()[0];$('video').srcObject=receiverStream;await $('video').play();$('video').classList.remove('hidden');$('camPlaceholder').style.display='none';receiveActive=true;$('startReceive').textContent='Stop receiving';$('torch').disabled=false;$('receiveStatus').textContent='Camera active · looking for sender';receiverLoop()}catch(e){stopReceiving();toast(e.name==='NotAllowedError'?'Please allow camera permission':e.message||'Could not start camera')}}
+function stopReceiving(){receiveActive=false;if(receiverStream)receiverStream.getTracks().forEach(t=>t.stop());receiverStream=null;receiverTrack=null;$('video').pause();$('video').srcObject=null;$('video').classList.add('hidden');$('camPlaceholder').style.display='block';$('startReceive').textContent='Start receiving';$('torch').disabled=true;torchOn=false;$('torch').textContent='☼ Flashlight'}
+$('startReceive').onclick=startReceiving;
+$('torch').onclick=async()=>{if(!receiverTrack)return;try{const c=receiverTrack.getCapabilities?.();if(!c?.torch){toast('Flashlight not supported on this camera');return}torchOn=!torchOn;await receiverTrack.applyConstraints({advanced:[{torch:torchOn}]});$('torch').textContent=torchOn?'☼ Flashlight ON':'☼ Flashlight'}catch(e){toast('Could not toggle flashlight')}};
+function assembleFile(){if(receivedBlob)return;const parts=[];for(let i=0;i<manifest.total;i++){if(!chunks.has(i))return;parts.push(chunks.get(i))}const all=new Uint8Array(manifest.size);let offset=0;for(const p of parts){const len=Math.min(p.length,all.length-offset);all.set(p.subarray(0,len),offset);offset+=len}receivedBlob=new Blob([all],{type:'application/octet-stream'});$('receivedName').textContent=receivedFileName+' · '+sizeText(all.length);$('downloadCard').style.display='block';$('receiveStatus').textContent='Transfer complete';toast('File received successfully!')}
+$('saveFile').onclick=()=>{if(!receivedBlob)return;const url=URL.createObjectURL(receivedBlob),a=document.createElement('a');a.href=url;a.download=receivedFileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&receiveActive)stopReceiving();if(document.hidden&&sendFrames.length){clearTimeout(sendTimer);sendPaused=true;$('pauseSend').textContent='Resume'}});
 </script>
 </body></html>
