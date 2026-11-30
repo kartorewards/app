@@ -58,7 +58,24 @@ const video=$('video'), startBtn=$('startBtn'), torchBtn=$('torchBtn');
 let stream=null, track=null, detector=null, running=false, torchOn=false, soundOn=true, vibeOn=true, lastValue='', raf=0, audioCtx=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1900)}
 function setStatus(msg,live=false){$('statusText').textContent=msg;$('dot').classList.toggle('live',live)}
-function beep(){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.18);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.19)}catch(e){}}
+function playBeep(){
+ if(!soundOn)return;
+ try{
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const oscillator=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  oscillator.type='sine';
+  oscillator.frequency.setValueAtTime(1200,audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.001,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.30,audioCtx.currentTime+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.20);
+  oscillator.connect(gain);
+  gain.connect(audioCtx.destination);
+  oscillator.start();
+  oscillator.stop(audioCtx.currentTime+0.21);
+ }catch(e){console.log('Beep error:',e)}
+}
 async function start(){
  if(running){stop();return}
  if(!navigator.mediaDevices?.getUserMedia){toast('Camera access is unavailable in this browser');return}
@@ -73,7 +90,7 @@ async function start(){
 }
 async function scanLoop(){
  if(!running)return;
- try{if(video.readyState>=2){const codes=await detector.detect(video);if(codes.length){const value=codes[0].rawValue;if(value&&value!==lastValue){lastValue=value;showResult(value);beep();if(vibeOn&&navigator.vibrate)navigator.vibrate(100);}}}}catch(e){}
+ try{if(video.readyState>=2){const codes=await detector.detect(video);if(codes.length){const value=codes[0].rawValue;if(value&&value!==lastValue){lastValue=value;showResult(value);playBeep();if(vibeOn&&navigator.vibrate)navigator.vibrate(100);}}}}catch(e){}
  if(running)raf=requestAnimationFrame(scanLoop);
 }
 function showResult(value){$('resultText').textContent=value;$('result').classList.add('show');$('openBtn').disabled=!/^https?:\/\//i.test(value);$('openBtn').style.opacity=$('openBtn').disabled?'.4':'1';toast('QR code scanned successfully')}
